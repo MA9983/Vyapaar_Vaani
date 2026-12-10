@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vyapaar Vaani</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#eef2f6;--panel:#ffffff;--panel2:#f6f8fb;--ink:#0f172a;--muted:#475569;--line:#d5dce6;--accent:#0f766e;--accent2:#14b8a6;--onaccent:#ffffff;
+  --soft:#dff3f0;--agent:#dff3f0;--you:#e4e9fb;--code:#eef2f6;--bad:#b42318;--warn:#fff4cc;--warnink:#5c4400;--amber:#f59e0b;--head:#0b4f4a;--shadow:0 1px 2px #0f172a14}
+[data-theme=dark]{--bg:#0a0f1a;--panel:#111a2b;--panel2:#0e1626;--ink:#e8edf7;--muted:#9fb0cb;--line:#223049;--accent:#2dd4bf;--accent2:#5eead4;--onaccent:#03201c;
+  --soft:#12343a;--agent:#133a3d;--you:#1e2c52;--code:#0b1322;--bad:#ff8a80;--warn:#3a3012;--warnink:#fde68a;--amber:#fbbf24;--head:#0d1b2e;--shadow:none}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:13px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+header{flex:none;display:flex;gap:12px;align-items:center;background:var(--head);color:#fff;padding:7px 16px;border-bottom:1px solid #ffffff1f}
+header h1{font-size:16px;margin:0;display:flex;gap:8px;align-items:center;white-space:nowrap}
+header .sub{opacity:.8;font-size:12px;flex:1}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--panel);color:var(--ink)}
+input::placeholder{color:var(--muted)}
+button{cursor:pointer;transition:transform .08s,background .15s,border-color .15s}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button.ghost{background:transparent;padding:1px 8px;font-size:12px}
+header button{background:transparent;color:#fff;border-color:#ffffff55}
+header button.on{background:#fff;color:#0b4f4a;border-color:#fff}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+#banner{flex:none;background:var(--warn);color:var(--warnink);padding:5px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+#banner button{margin-left:auto;padding:0 8px;background:transparent;color:inherit;border-color:currentColor}
+.hidden{display:none!important}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(0,1.45fr) minmax(300px,1fr);gap:10px;padding:10px 12px}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;box-shadow:var(--shadow);min-height:0;min-width:0}
+.card.grow{flex:1;display:flex;flex-direction:column}
+.card h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:flex;gap:8px;align-items:center;flex:none}
+.muted{color:var(--muted);font-size:12px}
+.scroll{overflow:auto;min-height:0;flex:1}
+/* retailers */
+#find{width:100%;margin-bottom:6px;flex:none}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;flex:none;max-height:74px;overflow:auto}
+.pill{font-size:11px;padding:1px 8px;border-radius:99px;background:transparent}
+.pill.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:600}
+#rlist{display:flex;flex-direction:column;gap:4px}
+.ritem{display:flex;gap:8px;align-items:center;text-align:left;width:100%;padding:5px 8px;border-radius:9px;background:var(--panel2)}
+.ritem.sel{border-color:var(--accent);background:var(--soft)}
+.ritem.dnc{opacity:.55}
+.av{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--onaccent);display:grid;place-items:center;font-weight:700;font-size:11px;flex:none}
+.ritem .t{min-width:0;flex:1}
+.ritem b{display:block;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ritem .m{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tag{font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--ink)}
+.tag.due{background:var(--accent);color:var(--onaccent)}
+.tag.dnc{background:var(--bad);color:#fff}
+/* stage */
+.stage{display:flex;gap:12px;align-items:center}
+.orb{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--accent2),var(--accent));display:grid;place-items:center;font-size:21px;position:relative;flex:none}
+.orb::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--accent2);opacity:0}
+.orb.speaking::after{animation:ring 1.2s infinite}
+.orb.listening{box-shadow:0 0 0 5px #ef444455,0 0 0 10px #ef44442a}
+.orb.thinking{animation:pulse 1s infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+@keyframes pulse{50%{transform:scale(.92);opacity:.75}}
+.who{flex:1;min-width:0}
+.who b{font-size:15px}
+#status{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.wave{display:flex;gap:3px;align-items:center;height:16px;margin-top:2px}
+.wave i{width:3px;height:4px;border-radius:2px;background:var(--accent2);opacity:.4}
+.wave.on i{opacity:1;animation:bar .9s ease-in-out infinite}
+.wave.on i:nth-child(2n){animation-delay:.15s}.wave.on i:nth-child(3n){animation-delay:.3s}.wave.on i:nth-child(5n){animation-delay:.45s}
+.wave.listen i{background:#ef4444}
+@keyframes bar{0%,100%{height:4px}50%{height:15px}}
+#timer{font:600 17px ui-monospace,monospace}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.controls label{display:flex;gap:4px;align-items:center;font-size:12px}
+.steps{display:flex;margin-top:8px;gap:4px}
+.step{flex:1;text-align:center;font-size:10.5px;color:var(--muted);position:relative;padding-top:9px}
+.step::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:3px;background:var(--line);transition:background .3s}
+.step.done::before{background:var(--accent2)}
+.step.now{color:var(--ink);font-weight:700}
+.step.now::before{background:var(--accent);animation:pulse 1.4s infinite}
+/* conversation */
+#log{overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:2px;flex:1;min-height:0}
+.empty{margin:auto;text-align:center;color:var(--muted)}
+.empty big{display:block;font-size:30px}
+.msg{padding:6px 10px;border-radius:12px;max-width:88%;white-space:pre-wrap;animation:pop .18s ease-out;font-size:13.5px}
+.msg small{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.msg.agent{background:var(--agent);align-self:flex-start;border-bottom-left-radius:3px;cursor:pointer}
+.msg.you{background:var(--you);align-self:flex-end;border-bottom-right-radius:3px}
+.tool{font:11px ui-monospace,monospace;color:var(--muted);align-self:center;background:var(--code);border:1px solid var(--line);border-radius:99px;padding:1px 10px;cursor:pointer;max-width:94%}
+.tool.err{color:var(--bad);border-color:var(--bad)}
+.tool pre{display:none;margin:5px 0 0;white-space:pre-wrap;text-align:left;font-size:10.5px;max-height:160px;overflow:auto}
+.tool.open{border-radius:10px}.tool.open pre{display:block}
+.typing{align-self:flex-start;background:var(--agent);padding:8px 12px;border-radius:12px;display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-4px);opacity:.4}}
+@keyframes pop{from{transform:translateY(5px);opacity:0}}
+.say{display:flex;gap:6px;margin-top:8px;flex:none}
+.say input{flex:1}
+.coachrow{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px;flex:none}
+.coachrow button{font-size:11.5px;padding:2px 10px;border-radius:99px;white-space:nowrap;flex:none}
+.coachrow button.on{background:var(--soft);border-color:var(--accent);font-weight:600}
+.coachrow.lines button{background:var(--code)}
+/* right column */
+.rtabs{display:flex;gap:4px;margin-bottom:6px;flex:none}
+.rtabs button{flex:1;font-size:12px;padding:3px 6px}
+.rtabs button.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:600}
+.pane{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11.5px;position:sticky;top:0;background:var(--panel)}
+td.n,th.n{text-align:right}
+tr.flash td{animation:flash 1.4s}
+@keyframes flash{from{background:var(--soft)}}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:17px;margin-top:6px;flex:none}
+.badge{font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--ink)}
+.badge.CONFIRMED{background:var(--accent);color:var(--onaccent)}
+.badge.DRAFT{background:var(--amber);color:#1f2937}
+pre{background:var(--code);padding:8px;border-radius:8px;font-size:11px;overflow:auto;margin:6px 0 0;color:var(--ink)}
+#cartcard{flex:0 1 auto;max-height:44%;display:flex;flex-direction:column}
+/* ops */
+#ops{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px 12px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;flex:none}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:var(--shadow);color:var(--muted);font-size:12px}
+.kpi b{display:block;font-size:22px;color:var(--accent);line-height:1.2}
+.opsgrid{flex:1;min-height:0;display:grid;grid-template-columns:1.3fr 1.2fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opsgrid .card{display:flex;flex-direction:column}
+.bars{display:flex;flex-direction:column;gap:6px}
+.barrow{display:grid;grid-template-columns:120px 1fr 28px;gap:8px;align-items:center;font-size:12px}
+.barrow div{height:11px;border-radius:6px;background:var(--accent2);transition:width .5s}
+/* toasts */
+#toasts{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{background:var(--ink);color:var(--bg);padding:8px 13px;border-radius:10px;box-shadow:0 6px 20px #0005;animation:pop .2s;max-width:340px}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:60;animation:fall 1.8s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+a{color:var(--accent);font-weight:600}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:10.5px;background:var(--code)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+@media(max-width:1000px){body{overflow:auto}.layout,#ops{display:block;height:auto}.col{margin-bottom:10px}#cartcard{max-height:none}.kpis{grid-template-columns:repeat(2,1fr)}.opsgrid{display:block}}
+@media print{header,.layout>.col:not(:last-child),#toasts{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛍️ Vyapaar Vaani</h1><span class="sub">AI telecalling console · synthetic data</span>
+  <button class="on" data-tab="call">📞 Call</button>
+  <button data-tab="ops">📊 Operations</button>
+  <button id="theme" title="Light / dark" aria-label="Toggle theme">🌙</button>
+</header>
+<div id="banner" class="hidden"><span id="bannertext"></span><button id="bannerx" aria-label="Dismiss">✕</button></div>
+
+<main id="call" class="layout">
+  <div class="col">
+    <div class="card grow">
+      <h2>Retailers <span class="muted" id="rcount"></span></h2>
+      <input id="find" type="search" placeholder="Search name, city, ID…  ( / )" aria-label="Search retailers">
+      <div class="pills" id="pills"></div>
+      <select id="retailer" class="hidden" aria-label="Retailer"></select>
+      <div class="scroll"><div id="rlist"></div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <div class="stage">
+        <div class="orb" id="orb">📞</div>
+        <div class="who">
+          <b id="whoname">Select a retailer to begin</b>
+          <span id="status">Idle</span>
+          <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <span id="timer">00:00</span>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="controls">
+        <button id="start" class="primary">▶ Start call</button>
+        <button id="mic" disabled title="Space">🎤 Talk</button>
+        <button id="mute" aria-pressed="false">🔊 Voice on</button>
+        <label><input type="checkbox" id="hands" checked> Hands-free</label>
+        <select id="lang" aria-label="Listening language"></select>
+        <button id="end" class="danger" disabled style="margin-left:auto">■ End call</button>
+      </div>
+    </div>
+
+    <div class="card grow">
+      <h2>Conversation <span style="margin-left:auto;display:flex;gap:6px">
+        <button class="ghost" id="copy">Copy</button><button class="ghost" id="clear">Clear</button></span></h2>
+      <div id="log" aria-live="polite"></div>
+      <form class="say" id="form">
+        <input id="text" placeholder="Type what the retailer says…  (Enter to send)" autocomplete="off" disabled>
+        <button class="primary" id="send" disabled>Send</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="white-space:nowrap">Scenario coach <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">click a line to say it as the retailer · <kbd>Space</kbd> talk · <kbd>Esc</kbd> stop</span></h2>
+      <div class="coachrow" id="coach"></div>
+      <div class="coachrow lines" id="chips"></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card" id="cartcard">
+      <h2>Live order <span class="badge" id="badge">EMPTY</span></h2>
+      <div class="scroll"><table id="cart"></table></div>
+      <div class="total"><span>Total</span><span id="total">₹0</span></div>
+    </div>
+    <div class="card grow">
+      <div class="rtabs" id="rtabs">
+        <button class="on" data-pane="p_recs">Recommend</button>
+        <button data-pane="p_events">Events</button>
+        <button data-pane="p_order">Order record</button>
+      </div>
+      <div class="pane" id="p_recs">
+        <div id="why" class="muted" style="margin-bottom:6px"></div>
+        <table id="recs"></table>
+      </div>
+      <div class="pane hidden" id="p_events"><table id="events"></table></div>
+      <div class="pane hidden" id="p_order">
+        <div id="noorder" class="muted">No confirmed order yet. It appears here the moment the retailer confirms.</div>
+        <div id="ordercard" class="hidden">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <button id="download">Download JSON</button><button id="print">Print</button>
+            <a href="/api/orders.csv">All orders CSV</a></div>
+          <pre id="json"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="ops" class="hidden">
+  <div class="kpis" id="kpis"></div>
+  <div class="opsgrid">
+    <div class="card" style="grid-row:1/3"><h2>Orders</h2><div class="scroll"><table id="o_orders"></table></div></div>
+    <div class="card"><h2>Events log</h2><div class="scroll"><table id="o_events"></table></div></div>
+    <div class="card"><h2>Events by type</h2><div class="scroll"><div class="bars" id="bars"></div>
+      <p class="muted" style="margin-top:10px"><a href="/api/orders.csv">Orders CSV</a> · <a href="/docs" target="_blank">Integration API</a> · refreshes every 5 s</p></div></div>
+    <div class="card" style="grid-column:2/4"><h2>Call list · highest priority first</h2><div class="scroll"><table id="o_list"></table></div></div>
+  </div>
+</main>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CODES = {Hindi:"hi-IN",English:"en-IN",Tamil:"ta-IN",Telugu:"te-IN",Kannada:"kn-IN",Malayalam:"ml-IN",
+  Gujarati:"gu-IN",Marathi:"mr-IN",Bengali:"bn-IN",Odia:"or-IN",Assamese:"as-IN"};
+const SCRIPTS = [[/[ऀ-ॿ]/,["hi-IN","mr-IN"]],[/[ঀ-৿]/,["bn-IN","as-IN"]],[/[઀-૿]/,["gu-IN"]],
+  [/[଀-୿]/,["or-IN"]],[/[஀-௿]/,["ta-IN"]],[/[ఀ-౿]/,["te-IN"]],[/[ಀ-೿]/,["kn-IN"]],[/[ഀ-ൿ]/,["ml-IN"]]];
+const SCENARIOS = {
+  "Order": ["हाँ, बताइए","Saffola Oats 1 kg 14 piece भेज दो","बस इतना ही","हाँ, confirm कर दीजिए"],
+  "Hindi → English": ["हाँ बोलिए","Oats 12 piece","Actually, let's talk in English","Add 8 peanut butter","That's all, yes confirm"],
+  "Out of stock": ["हाँ","मुझे वो चाहिए जो स्टॉक में नहीं है, Livon Serum 100 ml 10 piece","कोई और option बताइए"],
+  "Complaint": ["हाँ","पिछला order गलत quantity में आया था, बहुत problem है"],
+  "Quantity change": ["हाँ","Oats 10 piece","नहीं, 15 कर दो","बस, हाँ confirm"],
+  "10 boxes": ["हाँ","Oats 10 box भेज दो","पता नहीं कितने piece"],
+  "Callback": ["अभी busy हूँ, 5 बजे के बाद call करना"],
+  "Discount": ["हाँ","Oats 10 piece, और 10 percent discount दो"],
+  "Wants human": ["मुझे किसी sales representative से बात करनी है"],
+  "Vague quantity": ["Oats, पिछली बार से थोड़ा ज़्यादा भेज दो"],
+  "Wrong person": ["नहीं, यह Anand Stores नहीं है, आप गलत number पर हैं"],
+  "Do not call": ["मुझे दोबारा call मत करना"],
+  "Competitor": ["अभी stock है, order नहीं देना। Competitor का 20 percent offer चल रहा है"],
+};
+const STEPS = ["Greet","Verify","Capture","Cross-sell","Read-back","Confirmed"];
+let retailers = [], callId = null, order = null, busy = false, rec = null, listening = false;
+let filter = "all", t0 = 0, timer = null, steps = 0, lastCart = {}, transcript = [], seen = 0;
+
+/* ---------- helpers ---------- */
+function table(el, head, rows, empty) {
+  el.replaceChildren();
+  const add = (cells, tag, cls) => { const tr = el.insertRow(); if (cls) tr.className = cls; cells.forEach(c => {
+    const td = document.createElement(tag); td.textContent = c ?? ""; if (typeof c === "number") td.className = "n"; tr.append(td); }); };
+  if (!rows.length) { add([empty], "td"); return; }
+  add(head, "th"); rows.forEach(r => add(r.cells || r, "td", r.cls));
+}
+const clock = () => new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+function bubble(cls, text) {
+  const log = $("log"); log.querySelector(".empty")?.remove();
+  const d = document.createElement("div"); d.className = cls;
+  if (cls.startsWith("msg")) {
+    d.textContent = text; const s = document.createElement("small"); s.textContent = clock(); d.append(s);
+    transcript.push((cls.includes("agent") ? "Vaani: " : "Retailer: ") + text);
+    if (cls.includes("agent")) { d.title = "Click to hear again"; d.onclick = () => speak(text, () => {}); }
+  } else d.textContent = text;
+  log.append(d); log.scrollTop = log.scrollHeight; return d;
+}
+function toolPill(t) {
+  const d = document.createElement("div"); d.className = "tool" + (t.result.error ? " err" : "");
+  d.textContent = "⚙ " + t.tool + (t.result.error ? ": " + t.result.error : "");
+  const pre = document.createElement("pre"); pre.textContent = JSON.stringify({input: t.input, result: t.result}, null, 2);
+  d.append(pre); d.onclick = () => d.classList.toggle("open"); $("log").append(d);
+}
+function emptyLog() {
+  $("log").innerHTML = '<div class="empty"><big>🎧</big>Pick a retailer and press <b>Start call</b>.<br>The agent speaks first, like a real outbound call.</div>';
+  transcript = [];
+}
+function banner(text) { $("bannertext").textContent = text; $("banner").classList.toggle("hidden", !text); }
+function toast(text) { const t = document.createElement("div"); t.className = "toast"; t.textContent = text; $("toasts").append(t); setTimeout(() => t.remove(), 4200); }
+function confetti() {
+  const colours = ["#14b8a6","#f59e0b","#6366f1","#ef4444","#22c55e"];
+  for (let i = 0; i < 60; i++) { const c = document.createElement("i"); c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw"; c.style.background = colours[i % 5];
+    c.style.animationDelay = Math.random() * .6 + "s"; document.body.append(c); setTimeout(() => c.remove(), 2800); }
+}
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} :
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed (" + r.status + ")");
+  return data;
+}
+function mode(state, text) {   // idle | thinking | speaking | listening
+  $("orb").className = "orb " + state; $("status").textContent = text;
+  $("wave").className = "wave" + (state === "speaking" ? " on" : state === "listening" ? " on listen" : "");
+}
+function controls() {
+  const live = !!callId;
+  $("start").disabled = live || busy; $("end").disabled = !live || busy; $("mic").disabled = !live || busy;
+  $("text").disabled = $("send").disabled = !live || busy;
+  document.querySelectorAll("#chips button").forEach(b => b.disabled = !live || busy);
+}
+function drawSteps() {
+  $("steps").replaceChildren(...STEPS.map((s, i) => { const d = document.createElement("div");
+    d.className = "step" + (i < steps ? " done" : i === steps && callId ? " now" : ""); d.textContent = s; return d; }));
+}
+function tick() { const s = Math.floor((Date.now() - t0) / 1000);
+  $("timer").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+
+/* ---------- speech (browser built-in) ---------- */
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+function stopListening() { if (rec) { rec.onend = null; rec.abort(); rec = null; } listening = false; }
+function listen() {
+  if (!callId || busy || listening) return;
+  speechSynthesis.cancel();
+  if (!Recognition) { banner("This browser has no speech recognition. Use Google Chrome, or type."); return; }
+  rec = new Recognition(); rec.lang = $("lang").value; rec.interimResults = false;
+  rec.onresult = e => { const a = e.results[0][0]; send(a.transcript, a.confidence > 0 ? a.confidence : 1); };
+  rec.onerror = e => { if (e.error !== "no-speech" && e.error !== "aborted") banner("Microphone: " + e.error + ". You can type instead."); };
+  rec.onend = () => { listening = false; rec = null; if (!busy && callId) mode("idle", "Waiting. Press Talk or type."); };
+  rec.start(); listening = true; mode("listening", "● Listening…");
+}
+function followScript(text) {
+  const hit = SCRIPTS.find(([re]) => re.test(text));
+  const retailer = retailers.find(r => r.retailer_id === $("retailer").value);
+  const home = CODES[retailer?.language] || "hi-IN";
+  const code = hit ? (hit[1].includes(home) ? home : hit[1][0]) : "en-IN";
+  $("lang").value = code; return code;
+}
+function speak(text, then) {
+  const code = followScript(text);
+  if ($("mute").getAttribute("aria-pressed") === "true" || !window.speechSynthesis) { then(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = code;
+  const voice = speechSynthesis.getVoices().find(v => v.lang.replace("_","-") === code);
+  if (voice) u.voice = voice;
+  else if (code !== "en-IN" && speechSynthesis.getVoices().length) banner("No " + code + " voice on this computer; audio may be missing or poor.");
+  u.onend = then; u.onerror = then; mode("speaking", "🔊 Vaani is speaking"); speechSynthesis.speak(u);
+}
+
+/* ---------- call ---------- */
+function stepFrom(d) {
+  let s = 0;
+  if (d.verified) s = 1;
+  if (d.cart.lines.length) s = 2;
+  if (d.cart.lines.some(l => l.source === "cross_sell") || (d.trace || []).some(t => t.tool === "suggest_cross_sell")) s = Math.max(s, 3);
+  if ((d.trace || []).some(t => t.tool === "get_order_summary")) s = Math.max(s, 4);
+  if (d.cart.status === "CONFIRMED") s = 6;
+  return Math.max(steps, s);
+}
+const NOTES = {callback:"📅 Callback recorded", complaint:"⚠️ Complaint logged", escalation:"🙋 Escalated to a human",
+  do_not_call:"🚫 Marked do-not-call", market_insight:"💡 Market insight saved", wrong_person:"🔒 Wrong person: nothing disclosed"};
+function render(d) {
+  (d.trace || []).forEach(toolPill);
+  const rows = d.cart.lines.map(l => ({cells: [l.product + (l.source === "cross_sell" ? " (cross-sell)" : ""), l.qty_units, l.unit_price_inr, l.line_value_inr],
+    cls: lastCart[l.sku_id] !== l.qty_units ? "flash" : ""}));
+  table($("cart"), ["Product","Qty","Rate","Value"], rows, "Nothing in the order yet");
+  lastCart = Object.fromEntries(d.cart.lines.map(l => [l.sku_id, l.qty_units]));
+  $("total").textContent = "₹" + d.cart.order_value_inr.toLocaleString("en-IN");
+  $("badge").textContent = d.cart.status; $("badge").className = "badge " + d.cart.status;
+  table($("events"), ["Event","Details"], d.events.map(e => [e.type, e.reason || e.when || e.insight || e.details || e.outcome]), "No events");
+  d.events.slice(seen).forEach(e => NOTES[e.type] && toast(NOTES[e.type])); seen = d.events.length;
+  document.querySelector('#rtabs [data-pane=p_events]').textContent = "Events" + (seen ? " (" + seen + ")" : "");
+  const wasOrder = order; order = d.order; $("ordercard").classList.toggle("hidden", !order); $("noorder").classList.toggle("hidden", !!order);
+  if (order) { $("json").textContent = JSON.stringify(order, null, 2);
+    if (!wasOrder) { pane("p_order"); confetti(); toast("✅ Order " + order.order_id + " · ₹" + order.order_value_inr.toLocaleString("en-IN")); } }
+  steps = stepFrom(d); drawSteps();
+}
+function finish(message) { stopListening(); callId = null; clearInterval(timer); mode("idle", message); controls(); drawSteps(); loadRetailers(); }
+function handle(d) {
+  document.querySelector(".typing")?.remove();
+  render(d); bubble("msg agent", d.say);
+  if (d.outcome) { const o = d.outcome; speak(d.say, () => mode("idle", "Call ended: " + o)); finish("Call ended: " + o); return; }
+  const id = callId;
+  speak(d.say, () => { if (callId !== id) return; mode("idle", "Your turn"); if ($("hands").checked) listen(); });
+}
+async function request(path, body) {
+  busy = true; stopListening(); controls(); mode("thinking", "… Thinking"); banner("");
+  const typing = document.createElement("div"); typing.className = "typing"; typing.innerHTML = "<i></i><i></i><i></i>";
+  $("log").append(typing); $("log").scrollTop = $("log").scrollHeight;
+  try { const d = await api(path, body); busy = false; callId = d.call_id; controls(); handle(d); controls(); }
+  catch (e) { typing.remove(); busy = false; controls(); mode("idle", "Error"); banner(e.message); }
+}
+function send(text, confidence = 1) {
+  if (!callId || busy || !text.trim()) return;
+  speechSynthesis.cancel();
+  bubble("msg you", text + (confidence < 0.6 ? "  (unclear audio)" : ""));
+  request(`/api/calls/${callId}/turns`, {text, confidence});
+}
+function resetCall() {
+  $("log").replaceChildren(); transcript = []; order = null; lastCart = {}; seen = 0; steps = 0;
+  $("ordercard").classList.add("hidden"); $("noorder").classList.remove("hidden"); pane("p_recs"); table($("cart"), [], [], "Nothing in the order yet");
+  table($("events"), [], [], "No events"); $("total").textContent = "₹0"; $("badge").textContent = "EMPTY"; $("badge").className = "badge";
+}
+$("start").onclick = () => {
+  resetCall(); t0 = Date.now(); clearInterval(timer); timer = setInterval(tick, 1000); tick(); drawSteps();
+  request("/api/calls", {retailer_id: $("retailer").value});
+};
+$("end").onclick = async () => {
+  speechSynthesis.cancel();
+  try { render(await api(`/api/calls/${callId}/end`, {})); finish("Call ended"); } catch (e) { banner(e.message); }
+};
+$("mic").onclick = () => { stopListening(); listen(); };
+$("mute").onclick = () => { const on = $("mute").getAttribute("aria-pressed") !== "true";
+  $("mute").setAttribute("aria-pressed", on); $("mute").textContent = on ? "🔇 Voice off" : "🔊 Voice on"; if (on) speechSynthesis.cancel(); };
+$("form").onsubmit = e => { e.preventDefault(); const t = $("text").value; $("text").value = ""; send(t); };
+$("download").onclick = () => { const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(order, null, 2)], {type:"application/json"}));
+  a.download = order.order_id + ".json"; a.click(); URL.revokeObjectURL(a.href); };
+$("print").onclick = () => window.print();
+$("copy").onclick = () => navigator.clipboard?.writeText(transcript.join("\n")).then(() => toast("Transcript copied"));
+$("clear").onclick = () => { if (!callId) emptyLog(); };
+$("bannerx").onclick = () => banner("");
+document.addEventListener("keydown", e => {
+  const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if (e.key === "Escape") { speechSynthesis.cancel(); stopListening(); if (callId && !busy) mode("idle", "Your turn"); }
+  else if (e.key === "/" && !typing) { e.preventDefault(); $("find").focus(); }
+  else if (e.key === " " && !typing && callId && !busy) { e.preventDefault(); stopListening(); listen(); }
+});
+
+/* ---------- right-hand tabs ---------- */
+function pane(id) {
+  document.querySelectorAll("#rtabs button").forEach(b => b.classList.toggle("on", b.dataset.pane === id));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("hidden", p.id !== id));
+}
+document.querySelectorAll("#rtabs button").forEach(b => b.onclick = () => pane(b.dataset.pane));
+
+/* ---------- theme ---------- */
+function theme(t) { document.documentElement.dataset.theme = t; $("theme").textContent = t === "dark" ? "☀️" : "🌙"; localStorage.setItem("theme", t); }
+$("theme").onclick = () => theme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+theme(localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"));
+
+/* ---------- retailers, plan ---------- */
+function drawList() {
+  const q = $("find").value.trim().toLowerCase();
+  const rows = retailers.filter(r => (filter === "all" || (filter === "due" && r.due) || (filter === "dnc" && r.do_not_call) || r.language === filter)
+    && (!q || `${r.name} ${r.city} ${r.retailer_id} ${r.language}`.toLowerCase().includes(q)));
+  $("rcount").textContent = `${rows.length} of ${retailers.length}`;
+  $("rlist").replaceChildren(...rows.map(r => {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.id = r.retailer_id;
+    b.className = "ritem" + (r.retailer_id === $("retailer").value ? " sel" : "") + (r.do_not_call ? " dnc" : "");
+    b.disabled = !!callId && r.retailer_id !== $("retailer").value;
+    b.innerHTML = `<span class="av"></span><span class="t"><b></b><span class="m"></span></span><span class="tag"></span>`;
+    b.querySelector(".av").textContent = r.name.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+    b.querySelector("b").textContent = r.name; b.querySelector(".m").textContent = `${r.retailer_id} · ${r.city} · ${r.language}`;
+    const tag = b.querySelector(".tag"); tag.textContent = r.do_not_call ? "DNC" : r.due ? "due" : "";
+    tag.className = "tag" + (r.do_not_call ? " dnc" : r.due ? " due" : ""); if (!tag.textContent) tag.remove();
+    b.onclick = () => { $("retailer").value = r.retailer_id; drawList(); showPlan(); };
+    return b; }));
+  if (!rows.length) $("rlist").innerHTML = '<div class="muted">No retailer matches.</div>';
+}
+function drawPills() {
+  const langs = [...new Set(retailers.map(r => r.language))].sort();
+  const items = [["all","All"],["due","Due now"],["dnc","Do not call"], ...langs.map(l => [l, l])];
+  $("pills").replaceChildren(...items.map(([k, label]) => { const b = document.createElement("button");
+    b.type = "button"; b.className = "pill" + (k === filter ? " on" : ""); b.textContent = label;
+    b.onclick = () => { filter = k; drawPills(); drawList(); }; return b; }));
+}
+async function showPlan() {
+  const r = retailers.find(x => x.retailer_id === $("retailer").value); if (!r) return;
+  $("whoname").textContent = callId ? r.name + " · " + r.city : r.name + " · " + r.language;
+  $("why").textContent = r.do_not_call ? "Marked do-not-call. The agent will refuse to place this call."
+    : `${r.language} · distributor ${r.distributor_id} · preferred ${r.window} · due ratio ${r.due_ratio} · priority ${r.score}` + (r.due ? " · due now" : " · not due yet");
+  $("start").disabled = !!callId || r.do_not_call;
+  if (!callId) $("lang").value = CODES[r.language] || "hi-IN";
+  const p = await api(`/api/retailers/${r.retailer_id}/plan`);
+  const rows = p.replenish.map(i => [i.product, `suggest ${i.suggested_qty} (last ${i.last_qty}), stock ${i.stock}`]);
+  if (p.cross_sell) rows.push(["Cross-sell: " + p.cross_sell.product, p.cross_sell.reason]);
+  p.unavailable.slice(0,3).forEach(i => rows.push(["Out of stock: " + i.product, "do not offer"]));
+  table($("recs"), ["Product","Reason"], rows, "No recommendations");
+}
+async function loadRetailers() {
+  const keep = $("retailer").value || "R039";
+  retailers = await api("/api/retailers");
+  $("retailer").replaceChildren(...retailers.map(r => new Option(
+    `${r.retailer_id} · ${r.name} · ${r.language}${r.do_not_call ? " · DO NOT CALL" : r.due ? " · due" : ""}`, r.retailer_id)));
+  $("retailer").value = keep; drawPills(); drawList(); showPlan();
+  const sel = document.querySelector(".ritem.sel"), box = $("rlist").parentElement; if (sel) box.scrollTop = Math.max(0, sel.offsetTop - box.clientHeight / 2);
+}
+
+/* ---------- scenario coach ---------- */
+Object.keys(SCENARIOS).forEach(name => { const b = document.createElement("button"); b.type = "button"; b.textContent = name;
+  b.onclick = () => { document.querySelectorAll("#coach button").forEach(x => x.classList.toggle("on", x === b));
+    $("chips").replaceChildren(...SCENARIOS[name].map(line => { const c = document.createElement("button");
+      c.type = "button"; c.textContent = line; c.disabled = !callId || busy; c.onclick = () => send(line); return c; })); };
+  $("coach").append(b); });
+$("coach").firstChild.click();
+
+/* ---------- operations ---------- */
+let opsTimer = null;
+async function loadOps() {
+  const [orders, events] = await Promise.all([api("/api/orders"), api("/api/events")]);
+  const value = orders.reduce((s, o) => s + o.order_value_inr, 0), lines = orders.reduce((s, o) => s + o.lines.length, 0);
+  const kpi = (n, l) => `<div class="kpi"><b>${n}</b>${l}</div>`;
+  $("kpis").innerHTML = kpi(orders.length, "Confirmed orders") + kpi("₹" + value.toLocaleString("en-IN"), "Order value")
+    + kpi(orders.length ? "₹" + Math.round(value / orders.length).toLocaleString("en-IN") : "–", "Average order value")
+    + kpi(lines, "Order lines") + kpi(retailers.filter(r => r.due).length, "Retailers due now")
+    + kpi(events.filter(e => e.type === "escalation").length, "Escalations");
+  const counts = {}; events.forEach(e => counts[e.type] = (counts[e.type] || 0) + 1);
+  const max = Math.max(1, ...Object.values(counts));
+  $("bars").replaceChildren(...Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
+    const row = document.createElement("div"); row.className = "barrow";
+    row.innerHTML = "<span></span><span><div></div></span><b></b>"; row.children[0].textContent = k;
+    row.querySelector("div").style.width = (v / max * 100) + "%"; row.children[2].textContent = v; return row; }));
+  if (!events.length) $("bars").textContent = "No events yet";
+  table($("o_orders"), ["Order","Retailer","Distributor","Lines","Value ₹","Status"], [...orders].reverse().map(o =>
+    [o.order_id, o.retailer_name, o.distributor_id, o.lines.map(l => `${l.product} × ${l.qty_units}`).join("; "), o.order_value_inr, o.confirmation_status]), "No orders yet");
+  table($("o_events"), ["Time","Retailer","Event","Details"], [...events].reverse().map(e =>
+    [e.at.slice(0,19).replace("T"," "), e.retailer_id, e.type, [e.reason, e.when, e.insight, e.details, e.outcome].filter(Boolean).join(" · ")]), "No events yet");
+  table($("o_list"), ["Retailer","Name","Language","Window","Due ratio","Priority"], retailers.filter(r => r.due).map(r =>
+    [r.retailer_id, r.name, r.language, r.window, r.due_ratio, r.score]), "Nobody is due");
+}
+document.querySelectorAll("header [data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("header [data-tab]").forEach(x => x.classList.toggle("on", x === b));
+  ["call","ops"].forEach(id => $(id).classList.toggle("hidden", id !== b.dataset.tab));
+  clearInterval(opsTimer); if (b.dataset.tab === "ops") { loadOps(); opsTimer = setInterval(loadOps, 5000); }
+});
+Object.entries(CODES).forEach(([name, code]) => $("lang").add(new Option("Listen: " + name, code)));
+$("find").oninput = drawList;
+$("retailer").onchange = () => { drawList(); showPlan(); };
+emptyLog(); drawSteps(); controls();
+table($("cart"), [], [], "Nothing in the order yet"); table($("events"), [], [], "No events");
+api("/api/status").then(s => { if (!s.model_ready) banner("No model key found. Add GEMINI_API_KEY (free) to .env and restart the server. Calls will not work until then."); });
+loadRetailers();
+</script>
+</body>
+</html>
